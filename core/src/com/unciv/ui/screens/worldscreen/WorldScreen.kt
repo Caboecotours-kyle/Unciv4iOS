@@ -518,6 +518,7 @@ class WorldScreen(
 
         updateGameplayButtons()
         if (isPortrait() && uiEnabled) layoutPortraitHud()
+        else if (uiEnabled) restoreLandscapeHud()
 
         // Portrait: notifications use the band between the unit card on top and the thumb controls below
         val coveredNotificationsTop = if (isPortrait()) stage.height - minOf(bottomUnitTable.y, bottomTileInfoTable.y)
@@ -554,6 +555,12 @@ class WorldScreen(
         bottomTileInfoTable.isVisible = bottomUnitTable.selectedUnit == null && bottomUnitTable.selectedCity == null
         bottomTileInfoTable.setPosition(right - bottomTileInfoTable.width, topBar.y - bottomTileInfoTable.height)
         chatButton.updatePosition()
+    }
+
+    /** Undo what [layoutPortraitHud] changed, for a phone rotated back to landscape while this screen stays alive */
+    private fun restoreLandscapeHud() {
+        bottomUnitTable.y = 0f
+        bottomTileInfoTable.isVisible = true
     }
 
     @Readonly
