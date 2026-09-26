@@ -207,8 +207,10 @@ class NotificationsScroll(
             val trueActorY = it.actorY + (if (it.table == notificationsTable) 0f else it.table.y)
             val actualBottom = (trueActorY + notificationsTable.y) * scaleFactor
             val actualTop = (trueActorY + it.actorHeight + notificationsTable.y) * scaleFactor
-            val fullyVisible = actualBottom >= coveredNotificationsBottom && actualTop <= stage.height - coveredNotificationsTop
-            val centeredBottom = (stage.height - coveredNotificationsTop + coveredNotificationsBottom - it.actorHeight * scaleFactor) / 2
+            // portrait's band is only as tall as this pane; landscape spans the stage with covered margins
+            val visibleHeight = if (band) height * scaleFactor else stage.height
+            val fullyVisible = actualBottom >= coveredNotificationsBottom && actualTop <= visibleHeight - coveredNotificationsTop
+            val centeredBottom = (visibleHeight - coveredNotificationsTop + coveredNotificationsBottom - it.actorHeight * scaleFactor) / 2
             val centeredScrollY = centeredBottom * inverseScaleFactor - trueActorY + maxY
             if (fullyVisible) previousScrollY else centeredScrollY
         }
