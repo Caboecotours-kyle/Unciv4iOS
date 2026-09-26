@@ -294,7 +294,11 @@ class PolicyPickerScreen(
                 adopted -> PolicyColors.BranchBGAdopted.color.cpy().lerp(Color.WHITE, 0.4f)
                 else -> Color.WHITE
             }
-            button.onClick { portraitBranch = branch.name; game.replaceCurrentScreen { recreate() } }
+            button.onClick {
+                portraitBranch = branch.name
+                selectedPolicyButton = null // recreate() would otherwise reopen the selected policy's own branch
+                game.replaceCurrentScreen { recreate() }
+            }
             rail.add(button)
         }
         val railScroll = AutoScrollPane(rail).apply { setScrollingDisabled(false, true) }
