@@ -203,7 +203,11 @@ class CityScreen(
             // room for the city name above and the tab bar below; the picker must be filled before it can be measured
             cityPickerTable.update()
             constructionsTable.reservedTop = cityPickerTable.packIfNeeded().height + 2 * posFromEdge
-            constructionsTable.reservedBottom = portraitBarHeight + 2 * posFromEdge
+            // selected construction or tile details get their own strip above the tabs, so the list stops above it
+            tileTable.update(selectedTile)
+            selectedConstructionTable.update(selectedConstruction)
+            val details = portraitDetailsHeight()
+            constructionsTable.reservedBottom = portraitBarHeight + 2 * posFromEdge + (if (details > 0f) details + posFromEdge else 0f)
         }
         constructionsTable.isVisible = !isSpying && (!isPortrait() || portraitTab == PortraitTab.Build)
         constructionsTable.update(selectedConstruction)
@@ -287,9 +291,17 @@ class CityScreen(
         razeCityButtonHolder.isVisible = showCity
         razeCityButtonHolder.setPosition(left, barTop + posFromEdge)
 
-        // selected tile or construction details float right above the tab bar
-        tileTable.setPosition(right, barTop + posFromEdge, Align.bottomRight)
-        selectedConstructionTable.setPosition(right, barTop + posFromEdge, Align.bottomRight)
+        // selected tile or construction details sit centred in their own strip right above the tab bar
+        val centerX = safe.x + safe.width / 2
+        tileTable.setPosition(centerX, barTop + posFromEdge, Align.bottom)
+        selectedConstructionTable.setPosition(centerX, barTop + posFromEdge, Align.bottom)
+        if (portraitDetailsHeight() > 0f) razeCityButtonHolder.setPosition(left, barTop + portraitDetailsHeight() + 2 * posFromEdge)
+    }
+
+    private fun portraitDetailsHeight() = when {
+        selectedTile != null -> tileTable.packIfNeeded().height
+        selectedConstruction != null -> selectedConstructionTable.packIfNeeded().height
+        else -> 0f
     }
 
     private fun updateCityStats() {
