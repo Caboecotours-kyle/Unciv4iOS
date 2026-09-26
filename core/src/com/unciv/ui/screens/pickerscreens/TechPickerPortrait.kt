@@ -151,7 +151,7 @@ internal class TechPickerPortrait(
                 pickedGoal = null
                 screen.selectTechnology(tech, queue = true)
             }
-            card.onDoubleClick(UncivSound.Paper) { screen.tryExit() }
+            card.onDoubleClick(UncivSound.Paper) { commit(tech) }
             pickCards[tech.name] = card
             nextUpContent.add(card).padBottom(8f).row()
         }
@@ -275,6 +275,13 @@ internal class TechPickerPortrait(
             nextUpBar.add(pathLine()).growX().padBottom(10f).row()
         }
         nextUpBar.add(actionButton()).growX()
+    }
+
+    /** Double-tap: research this tech and close, even if the first tap of the pair just unselected it */
+    private fun commit(tech: Technology) {
+        pickedGoal = null
+        if (screen.selectedTech != tech) screen.selectTechnology(tech)
+        screen.tryExit()
     }
 
     private fun pickTech(tech: Technology) {
@@ -471,6 +478,7 @@ internal class TechPickerPortrait(
 
         private fun select(tech: Technology, queue: Boolean = false) {
             pendingScroll = tech.name to false
+            pickedGoal = null // a tree pick replaces whatever goal Next up was pursuing
             screen.selectTechnology(tech, queue = queue)
         }
 
@@ -548,7 +556,7 @@ internal class TechPickerPortrait(
         private fun techChip(techName: String): Table {
             val chip = Table()
             chip.background = rounded(CHIP, BaseScreen.skinStrings.roundedEdgeRectangleSmallShape)
-            chip.pad(6f, 7f, 6f, 11f)
+            chip.pad(9f, 7f, 9f, 11f) // 26 icon + 18 = the 44-unit minimum touch height
             chip.touchable = Touchable.enabled
             chip.add(ImageGetter.getTechIconPortrait(techName, 24f)).size(26f).padRight(6f)
             chip.add(techName.toLabel(if (civTech.isResearched(techName)) INK2 else Color.WHITE, 14, hideIcons = true))
@@ -608,7 +616,7 @@ internal class TechPickerPortrait(
 
                 onClick { select(tech) }
                 onRightClick { select(tech, queue = true) }
-                onDoubleClick(UncivSound.Paper) { screen.tryExit() }
+                onDoubleClick(UncivSound.Paper) { commit(tech) }
             }
 
             /** y of the disc's top edge in the canvas */

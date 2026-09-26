@@ -166,13 +166,19 @@ class TechPickerScreen(
 
     override fun getCivilopediaRuleset() = ruleset
 
+    /** The portrait and landscape views are built once, so rotating to the other orientation rebuilds the screen */
+    override fun resize(width: Int, height: Int) {
+        super.resize(width, height)
+        if (isPortrait() != portrait) game.replaceCurrentScreen { TechPickerScreen(civInfo, selectedTech) }
+    }
+
 
     internal fun tryExit() {
         if (freeTechPick) {
-            val freeTech = selectedTech!!.name
+            val freeTech = selectedTech?.name ?: return
             // More evil people fast-clicking to cheat - #4977
             if (!researchableTechs.contains(freeTech)) return
-            civTech.getFreeTechnology(selectedTech!!.name)
+            civTech.getFreeTechnology(freeTech)
         }
         else civTech.techsToResearch = tempTechsToResearch
 
